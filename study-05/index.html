@@ -292,9 +292,82 @@
       font-size: 0.85rem;
       padding: 16px 0;
     }
+
+    /* ── 테마 토글 버튼 ── */
+    .theme-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      z-index: 100;
+    }
+    .theme-btn:hover { background: rgba(255,255,255,0.22); }
+
+    /* ── 라이트 모드 ── */
+    html[data-theme="light"] body {
+      background: linear-gradient(135deg, #e8eaf6 0%, #c5cae9 50%, #9fa8da 100%);
+      color: #1a1a2e;
+    }
+    html[data-theme="light"] h1 {
+      background: linear-gradient(90deg, #e65100, #c62828);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    html[data-theme="light"] .subtitle { color: #555; }
+    html[data-theme="light"] .card {
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(0,0,0,0.1);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+    html[data-theme="light"] .round-label { color: #666; }
+    html[data-theme="light"] .ticket {
+      background: rgba(0,0,0,0.04);
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    html[data-theme="light"] .ticket-label { color: #c07800; }
+    html[data-theme="light"] .empty-msg { color: #888; }
+    html[data-theme="light"] label { color: #555; }
+    html[data-theme="light"] select {
+      background: rgba(0,0,0,0.07);
+      border: 1px solid rgba(0,0,0,0.15);
+      color: #1a1a2e;
+    }
+    html[data-theme="light"] select option { background: #e8eaf6; color: #1a1a2e; }
+    html[data-theme="light"] .btn-clear {
+      background: rgba(0,0,0,0.08);
+      color: #444;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+    html[data-theme="light"] .btn-clear:hover { background: rgba(0,0,0,0.14); }
+    html[data-theme="light"] footer { color: #888; }
+    html[data-theme="light"] .recent-title { color: #c07800; }
+    html[data-theme="light"] .recent-item {
+      background: rgba(0,0,0,0.04);
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    html[data-theme="light"] .recent-meta { color: #777; }
+    html[data-theme="light"] .bonus-sep { color: #888; }
+    html[data-theme="light"] .recent-loading { color: #999; }
+    html[data-theme="light"] .theme-btn {
+      background: rgba(0,0,0,0.1);
+      border: 1px solid rgba(0,0,0,0.2);
+      color: #1a1a2e;
+    }
+    html[data-theme="light"] .theme-btn:hover { background: rgba(0,0,0,0.18); }
   </style>
 </head>
 <body>
+
+  <button class="theme-btn" id="btnTheme" onclick="toggleTheme()">☀️ 라이트</button>
 
   <h1>🎰 자동 로또 추첨기</h1>
   <p class="subtitle">행운의 번호를 자동으로 뽑아드립니다</p>
@@ -487,6 +560,22 @@
         container.innerHTML = '<div class="recent-loading">네트워크 오류로 불러올 수 없습니다.</div>';
       }
     }
+
+    // ── 테마 토글 ────────────────────────────────────────────
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('btnTheme').textContent = theme === 'light' ? '🌙 다크' : '☀️ 라이트';
+      try { localStorage.setItem('lotto-theme', theme); } catch {}
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    }
+
+    const savedTheme = (() => { try { return localStorage.getItem('lotto-theme'); } catch { return null; } })();
+    applyTheme(savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+    // ───────────────────────────────────────────────────────
 
     loadRecentWinners();
     // ───────────────────────────────────────────────────────
